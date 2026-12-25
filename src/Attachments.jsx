@@ -3,7 +3,7 @@ import { ArrowDownload16Regular } from '@fluentui/react-icons'
 import { getFirebaseServices } from './firebaseClient.js'
 import { attachments, downloadFile, formatSize } from './firestoreMedia.js'
 
-const UNAVAILABLE = { too_large: 'too large to save', failed: 'not saved yet', unsupported: 'cannot be saved' }
+const UNAVAILABLE = { too_large: 'too large to save', cleared: 'cleared to save space', failed: 'not saved yet', unsupported: 'cannot be saved' }
 
 export default function Attachments({ email }) {
   const [busyId, setBusyId] = useState('')

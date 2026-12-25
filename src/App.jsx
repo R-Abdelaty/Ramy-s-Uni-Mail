@@ -23,6 +23,7 @@ import courseBookIcon from './assets/course-book.svg'
 import { buildSearchIndex, searchEmails, parseSearchTerms, highlightSearchDocument } from './mailSearch.js'
 import SearchText from './SearchText.jsx'
 import Attachments from './Attachments.jsx'
+import StoragePanel from './StoragePanel.jsx'
 import { showInlineImages } from './firestoreMedia.js'
 
 function CourseText({ value, mappings, onShow, onHide, searchTerms = [] }) {
@@ -573,6 +574,7 @@ export default function App() {
                 ))}
               </ul>
             )}
+            {!loading && emails.length > 0 && <StoragePanel emails={emails} onCleared={() => loadSnapshot({ quiet: true })} />}
           </aside>
 
           <article className="reading-panel" aria-label="Message reader">

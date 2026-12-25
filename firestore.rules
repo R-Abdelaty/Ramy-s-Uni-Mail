@@ -1,31 +1,32 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /emails/{emailId} {
-      // Only these verified Google accounts can read the email archive.
-      allow read: if request.auth != null
+    // Only these verified Google accounts can use the archive.
+    function approved() {
+      return request.auth != null
         && request.auth.token.email_verified == true
         && (request.auth.token.email == 'tastarram@gmail.com'
           || request.auth.token.email == 'yemer.4.3.3@gmail.com');
-      allow write: if false;
+    }
+
+    match /emails/{emailId} {
+      allow read: if approved();
+      // Clearing files marks them on their emails; nothing else in an email can be changed.
+      allow update: if approved()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['media'])
+        && request.resource.data.media is list;
+      allow create, delete: if false;
     }
 
     // Pictures and attached files; large ones are split into a "chunks" subcollection.
     match /emailMedia/{path=**} {
-      allow read: if request.auth != null
-        && request.auth.token.email_verified == true
-        && (request.auth.token.email == 'tastarram@gmail.com'
-          || request.auth.token.email == 'yemer.4.3.3@gmail.com');
-      allow write: if false;
+      allow read, delete: if approved();
+      allow create, update: if false;
     }
 
     match /userPreferences/{preferenceId} {
       // The approved accounts share this single preference document.
-      allow read, write: if preferenceId == 'shared'
-        && request.auth != null
-        && request.auth.token.email_verified == true
-        && (request.auth.token.email == 'tastarram@gmail.com'
-          || request.auth.token.email == 'yemer.4.3.3@gmail.com');
+      allow read, write: if preferenceId == 'shared' && approved();
     }
   }
 }
