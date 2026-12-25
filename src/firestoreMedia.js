@@ -18,6 +18,27 @@ export function mediaEntries(email) {
 export const inlineImages = (email) => mediaEntries(email).filter((entry) => entry.src && entry.id)
 export const attachments = (email) => mediaEntries(email).filter((entry) => !entry.src)
 
+// What a browser can display. The type comes from this list, never from the sender, so a file
+// cannot pass itself off as a web page and run as part of this site.
+const VIEWABLE = {
+  image: { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', jfif: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', bmp: 'image/bmp', svg: 'image/svg+xml' },
+  pdf: { pdf: 'application/pdf' },
+  video: { mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', mov: 'video/mp4' },
+  audio: { mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', ogg: 'audio/ogg' },
+  text: Object.fromEntries(['txt', 'csv', 'log', 'md', 'json', 'xml', 'ics', 'java', 'py', 'c', 'cpp', 'h', 'js', 'sql', 'm', 'v', 'vhd'].map((name) => [name, 'text/plain'])),
+}
+
+export function fileView(entry, hasPdfViewer = globalThis.navigator?.pdfViewerEnabled !== false) {
+  if (!entry?.id) return null
+  const extension = /\.([a-z0-9]+)$/i.exec(entry.name || '')?.[1].toLowerCase()
+  for (const [kind, types] of Object.entries(VIEWABLE)) {
+    const type = extension ? Object.hasOwn(types, extension) && types[extension] : Object.values(types).find((known) => known === entry.type)
+    // Phones without a built-in PDF viewer download it instead.
+    if (type) return kind === 'pdf' && !hasPdfViewer ? null : { kind, type }
+  }
+  return null
+}
+
 export function formatSize(bytes) {
   if (!(bytes > 0)) return ''
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`

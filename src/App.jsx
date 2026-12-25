@@ -14,7 +14,7 @@ import { emailDocument, emailTitle, initials, language, messageColor, senderName
 import { emailVisibilityKeys, isEmailHidden } from './emailVisibility.js'
 import { onAuthStateChanged, signInWithRedirect } from 'firebase/auth'
 import { firebaseSetupError, getFirebaseServices } from './firebaseClient.js'
-import { loadEmailArchive } from './firebaseEmails.js'
+import { loadEmailArchive, loadLastCheck } from './firebaseEmails.js'
 import { loadFirestoreVisibility, updateFirestoreVisibility } from './firestoreVisibility.js'
 import { matchCourses, validateCourseRows } from './courseMappings.js'
 import { saveCourses, subscribeCourses } from './firestoreCourses.js'
@@ -24,7 +24,8 @@ import { buildSearchIndex, searchEmails, parseSearchTerms, highlightSearchDocume
 import SearchText from './SearchText.jsx'
 import Attachments from './Attachments.jsx'
 import StoragePanel from './StoragePanel.jsx'
-import { showInlineImages } from './firestoreMedia.js'
+import FilePreview from './FilePreview.jsx'
+import { attachments, fileView, showInlineImages } from './firestoreMedia.js'
 
 function CourseText({ value, mappings, onShow, onHide, searchTerms = [] }) {
   if (typeof value !== 'string') return value
@@ -300,9 +301,10 @@ export default function App() {
     else setLoading(true)
     setError('')
     try {
-      const snapshot = await loadEmailArchive(getFirebaseServices().db)
+      const { db } = getFirebaseServices()
+      const [snapshot, checkedAt] = await Promise.all([loadEmailArchive(db), loadLastCheck(db)])
       setEmails(snapshot.emails)
-      setSavedAt(typeof snapshot.saved_at === 'string' ? snapshot.saved_at : '')
+      setSavedAt(checkedAt || snapshot.saved_at)
       setSelectedIndex((current) => {
         if (current === null || !snapshot.emails.length) return null
         return Math.min(current, snapshot.emails.length - 1)
@@ -369,6 +371,8 @@ export default function App() {
   const selectedEmail = selected?.email
   const hasNoSearchResults = Boolean(query.trim()) && visibleEmails.length === 0
   const selectedDocument = useMemo(() => selectedEmail?.html_body ? emailDocument(selectedEmail) : '', [selectedEmail])
+  // An email that is only a file shows the file where its text would be.
+  const mainFile = selectedEmail && !selectedDocument && !selectedEmail.body ? attachments(selectedEmail).find((entry) => fileView(entry)) : undefined
 
   useEffect(() => {
     const frame = frameRef.current
@@ -610,11 +614,13 @@ export default function App() {
                     <span className="reading-date">{formatDate(selectedEmail.date)}</span>
                   </div>
                 </header>
-                <Attachments email={selectedEmail} key={`files-${selectedEmail.date || ''}-${selected.index}`} />
+                <Attachments email={selectedEmail} shown={mainFile} key={`files-${selectedEmail.date || ''}-${selected.index}`} />
                 <section className="body-section" aria-label="Full email body" key={`${selectedEmail.date || ''}-${selected.index}`}>
                   {selectedDocument ? (
                     <iframe className="mail-body-frame" title={emailTitle(selectedEmail)}
                       ref={frameRef} sandbox="allow-same-origin" referrerPolicy="no-referrer" srcDoc={selectedDocument} onLoad={setupCourseFrame} />
+                  ) : mainFile ? (
+                    <FilePreview entry={mainFile} />
                   ) : (
                     <div className="plain-body-scroll">
                       <pre className="mail-body" dir="auto" lang={language(selectedEmail.body)}><CourseText value={selectedEmail.body || 'This message has no body.'} mappings={courseMappings} searchTerms={searchTerms} onShow={showCoursePopover} onHide={hideCoursePopover} /></pre>

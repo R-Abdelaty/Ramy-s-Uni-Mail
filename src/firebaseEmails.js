@@ -10,9 +10,15 @@ export function parseEmailDocuments(documents) {
   return { emails, saved_at: savedAt }
 }
 
-import { collection, getDocs } from 'firebase/firestore'
+import { collection, doc, getDoc, getDocs } from 'firebase/firestore'
 
 export async function loadEmailArchive(db) {
   const snapshot = await getDocs(collection(db, import.meta.env.VITE_FIRESTORE_EMAIL_COLLECTION || 'emails'))
   return parseEmailDocuments(snapshot.docs)
+}
+
+// When the updater last finished checking the inbox, even if there was no new mail.
+export async function loadLastCheck(db) {
+  const checkedAt = (await getDoc(doc(db, 'userPreferences', 'shared'))).data()?.mail_checked_at
+  return typeof checkedAt === 'string' ? checkedAt : ''
 }

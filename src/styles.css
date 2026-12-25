@@ -157,7 +157,7 @@ h1, h2, h3, p { margin: 0; }
 .sender-details { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 5px; font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
 .recipient-detail { color: var(--muted); font-size: 12px; }
 .reading-date { margin-left: auto; color: var(--muted); font-size: 11px; line-height: 1.5; text-align: right; }
-.attachments { display: flex; flex-shrink: 0; flex-wrap: wrap; gap: 8px; max-height: 104px; margin-top: 14px; overflow-y: auto; }
+.attachments { display: flex; flex-shrink: 0; flex-wrap: wrap; gap: 8px; max-height: 260px; margin-top: 14px; overflow-y: auto; }
 .attachment { display: inline-flex; max-width: 100%; min-height: 36px; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--ancient-purple); border-radius: 10px; color: var(--ink); background: var(--moon-white); font-size: 13px; cursor: pointer; }
 .attachment:hover:not(:disabled) { color: var(--moon-white); background: var(--ancient-purple); }
 .attachment:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -165,6 +165,21 @@ h1, h2, h3, p { margin: 0; }
 .attachment svg { flex-shrink: 0; }
 .attachment-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .attachment-size { flex-shrink: 0; font-size: 11px; }
+.thumbnails { display: flex; width: 100%; gap: 8px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #895B8A transparent; }
+.thumbnail { display: grid; flex-shrink: 0; min-width: 96px; max-width: 320px; height: 150px; place-items: center; overflow: hidden; padding: 0; border: 1px solid var(--ancient-purple); border-radius: 10px; background: var(--moon-white); cursor: zoom-in; }
+.thumbnail:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.thumbnail .file-view { display: block; max-width: 100%; height: 148px; object-fit: cover; }
+.file-message { display: grid; flex: 1; place-items: center; padding: 16px; font-size: 13px; }
+.body-section > .file-view, .file-dialog .file-view { flex: 1; min-width: 0; min-height: 0; border: 0; border-radius: 10px; }
+.body-section > img.file-view { max-width: 100%; max-height: 100%; object-fit: contain; object-position: left top; }
+.file-dialog img.file-view, .file-dialog video.file-view, .body-section > video.file-view { width: 100%; height: 100%; object-fit: contain; }
+.body-section > audio.file-view, .file-dialog audio.file-view { flex: none; width: 100%; }
+pre.file-view { overflow: auto; margin: 0; padding: 14px; background: var(--moon-white); font-family: ui-monospace, Consolas, monospace; font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.file-dialog { width: min(1100px, calc(100vw - 32px)); height: calc(100dvh - 32px); max-width: none; max-height: none; overflow: hidden; padding: 0; border: 1px solid #EAF4FC; border-radius: 20px; color: var(--ink); background: var(--moon-white); }
+.file-dialog::backdrop { background: rgb(54 54 59 / 55%); }
+.file-dialog-content { display: flex; height: 100%; flex-direction: column; gap: 12px; padding: 14px 16px 16px; }
+.file-dialog header { display: flex; flex-shrink: 0; align-items: center; gap: 6px; }
+.file-dialog h2 { flex: 1; min-width: 0; overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .attachments p { width: 100%; margin: 0; font-size: 12px; }
 .body-section { display: flex; flex: 1; min-width: 0; min-height: 0; margin-top: 22px; }
 .mail-body-frame { display: block; width: 100%; height: 100%; border: 0; background: transparent; }
