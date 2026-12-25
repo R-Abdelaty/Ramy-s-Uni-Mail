@@ -22,6 +22,8 @@ import { annotateCourseDocument } from './annotateCourses.js'
 import courseBookIcon from './assets/course-book.svg'
 import { buildSearchIndex, searchEmails, parseSearchTerms, highlightSearchDocument } from './mailSearch.js'
 import SearchText from './SearchText.jsx'
+import Attachments from './Attachments.jsx'
+import { showInlineImages } from './firestoreMedia.js'
 
 function CourseText({ value, mappings, onShow, onHide, searchTerms = [] }) {
   if (typeof value !== 'string') return value
@@ -405,6 +407,7 @@ export default function App() {
     const document = frame.contentDocument
     if (!document?.body) return
     document.documentElement.style.fontWeight = window.getComputedStyle(frame).fontWeight
+    showInlineImages(getFirebaseServices().db, selectedEmail, document)
     annotateCourseDocument(document, courseMappings)
     highlightSearchDocument(document, searchTerms)
     revealFrameMatch(document)
@@ -605,6 +608,7 @@ export default function App() {
                     <span className="reading-date">{formatDate(selectedEmail.date)}</span>
                   </div>
                 </header>
+                <Attachments email={selectedEmail} key={`files-${selectedEmail.date || ''}-${selected.index}`} />
                 <section className="body-section" aria-label="Full email body" key={`${selectedEmail.date || ''}-${selected.index}`}>
                   {selectedDocument ? (
                     <iframe className="mail-body-frame" title={emailTitle(selectedEmail)}
